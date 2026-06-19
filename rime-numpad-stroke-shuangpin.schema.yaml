@@ -1,0 +1,125 @@
+# Rime schema
+# encoding: utf-8
+
+schema:
+  schema_id: rime-numpad-stroke-shuangpin
+  name: 双拼+笔画
+  version: "2026.06.19"
+  author:
+    - Generated from 第六版 + custom 9-key layout + rime-stroke
+  description: |
+    自定义九键双拼+笔画输入方案（基于 rime-stroke 笔画数据 hspnz）。
+
+    手机端和电脑端按键按物理位置一一对应：
+      手机键盘          电脑小键盘
+      1 2 3            7 8 9
+      4 5 6    ===     4 5 6
+      7 8 9            1 2 3
+
+    双拼码用数字 1-9 输入，按 * 号键（小键盘乘号）后输入笔画辅助码。
+    笔画码取汉字前两笔：1=横 2=竖 3=撇 4=捺/点 5=折
+
+    电脑小键盘上 7=横 8=竖 9=撇 4=捺/点 5=折
+    数字行（笔记本电脑）直接按 1-9，和手机布局一致。
+
+    【双拼键位（手机码）】
+    声母：1:ch  2:b c  3:d f  4:g h  5:j k l zh
+          6:m n  7:p q r s  8:sh t  9:w x y z
+    韵母：1:eng uai  2:a iao ou  3:e en er uang iang
+          4:ang i ia  5:ai ao un  6:ian an in o uo
+          7:iong ong uan iu  8:u ue ui  9:ua ie ei
+
+    举例：的 → 双拼码 33 + * + 笔画码 32
+          手机上按 33 * 32，电脑小键盘上按 99 * 98
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - name: simplification
+    states: [ 汉字, 漢字 ]
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - simplifier
+    - uniquifier
+
+speller:
+  alphabet: "123456789;"
+  delimiter: " '"
+  algebra:
+    # 辅助码筛选逻辑（保持原样）
+    - derive/^(\d*);(\d)(\d*)$/$1;$2/
+    - derive/^(\d*);(\d*)$/$1/
+
+translator:
+  dictionary: rime-numpad-stroke-shuangpin
+  prism: rime-numpad-stroke-shuangpin
+  enable_charset_filter: true
+  enable_completion: false
+  enable_sentence: true
+  enable_user_dict: true
+  encode_commit_history: true
+  max_phrase_length: 7
+
+menu:
+  page_size: 5
+  alternative_select_keys: "asdfg"
+
+punctuator:
+  import_preset: default
+
+key_binder:
+  import_preset: default
+  bindings:
+    # 星号键引导辅助码（小键盘乘号 → ;）
+    - { when: always, accept: KP_Multiply, send: semicolon }
+    - { when: composing, accept: KP_0, send: space }
+    # 翻页
+    - { when: paging, accept: KP_Add, send: Page_Down }
+    - { when: has_menu, accept: KP_Add, send: Page_Down }
+    - { when: composing, accept: KP_Add, send: Page_Down }
+    - { when: paging, accept: KP_Subtract, send: Page_Up }
+    - { when: has_menu, accept: KP_Subtract, send: Page_Up }
+    - { when: composing, accept: KP_Subtract, send: Page_Up }
+    # 小键盘 → 手机键位映射（按物理位置）
+    # 手机 1=顶左  2=顶中  3=顶右
+    # 手机 4=中左  5=中中  6=中右
+    # 手机 7=底左  8=底中  9=底右
+    # 电脑小键盘 7=顶左  8=顶中  9=顶右
+    # 电脑小键盘 4=中左  5=中中  6=中右
+    # 电脑小键盘 1=底左  2=底中  3=底右
+    - { when: always, accept: KP_7, send_sequence: "1" }
+    - { when: always, accept: KP_8, send_sequence: "2" }
+    - { when: always, accept: KP_9, send_sequence: "3" }
+    - { when: always, accept: KP_4, send_sequence: "4" }
+    - { when: always, accept: KP_5, send_sequence: "5" }
+    - { when: always, accept: KP_6, send_sequence: "6" }
+    - { when: always, accept: KP_1, send_sequence: "7" }
+    - { when: always, accept: KP_2, send_sequence: "8" }
+    - { when: always, accept: KP_3, send_sequence: "9" }
+
+recognizer:
+  import_preset: default
